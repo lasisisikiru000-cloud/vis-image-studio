@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 BASE = Path(__file__).resolve().parent
 app = FastAPI(title="VIS Image Studio")
 app.mount("/assets", StaticFiles(directory=str(BASE)), name="assets")
-APP_VERSION = "0.6.0"
+APP_VERSION = "0.6.1"
 UA = "VIS-Image-Studio/0.6 (image research and archiving)"
 MAX_IMAGE_BYTES = 25 * 1024 * 1024
 
