@@ -1,22 +1,24 @@
-# VIS Image Studio v0.6
+# VIS Image Studio 0.7.0
 
-FastAPI app for parsing VIS requests, discovering openly licensed image candidates through the Openverse API, selecting/reviewing candidates, validating and downloading image files, and creating a ZIP with a manifest.
+FastAPI app for parsing VIS cue requests, searching Openverse image candidates, reviewing selections, and packaging verified image downloads into a ZIP.
 
-## Verify deployment
+## Deploy
 
-Open `/version`. A current deployment returns `"version": "0.6.0"`. The home page disables HTML caching and uses versioned static asset URLs.
+Render should run `pip install -r requirements.txt` and start with the included Procfile.
 
-## Run
+## Input format
 
-```bash
-pip install -r requirements.txt
-uvicorn app:app --host 0.0.0.0 --port 10000
+One request per line, for example:
+
+```text
+VIS-001: York street scene, England, 2009
+VIS-002: University campus exterior, York
 ```
 
-## Important limits
+## Important limitations
 
-- Openverse searches openly licensed media; it is not a comprehensive Google Images replacement and may not index news or police photographs.
-- Search results do not verify a person's identity. A human must inspect the original source page and explicitly classify each selected image.
-- The app does not scrape Google Images. Google prohibits automated queries without permission.
-- Image downloads are limited to public HTTPS URLs, checked across redirects, with a 25 MB limit and image-format validation.
-- Before unrestricted public deployment, add authentication, per-user quotas, durable job storage, stronger DNS-rebinding protections, and operational monitoring.
+- Search uses the Openverse public image API. Anonymous access is rate-limited and may be temporarily unavailable. No API credentials are bundled.
+- Search results are candidates, not verified evidence. A human must verify identity, relevance, source and usage rights.
+- Only HTTPS downloads returning a valid image file are included. Failures are recorded in `manifest.json` inside the ZIP.
+- Downloads are limited to 20 MB per image and 100 selected images per ZIP. Original pixel dimensions are preserved; images are not resized.
+- This app does not scrape Google Images and cannot bypass CAPTCHAs, robots restrictions or access controls.

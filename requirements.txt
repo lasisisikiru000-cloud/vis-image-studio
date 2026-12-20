@@ -1,6 +1,6 @@
-fastapi==0.115.6
-uvicorn[standard]==0.34.0
-jinja2==3.1.5
-python-multipart==0.0.20
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
 requests==2.32.3
-Pillow==11.1.0
+Pillow==11.2.1
+python-multipart==0.0.20
+pydantic==2.11.4
