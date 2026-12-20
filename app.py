@@ -1,4 +1,6 @@
 import io, os, re, json, zipfile, hashlib, time
+import ipaddress
+import socket
 from typing import List, Optional
 from urllib.parse import urlparse
 import requests
@@ -10,6 +12,8 @@ from pydantic import BaseModel, Field
 APP_VERSION = "0.7.0"
 API = "https://api.openverse.org/v1/images/"
 app = FastAPI(title="VIS Image Studio", version=APP_VERSION)
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
 class ParseBody(BaseModel):
     text: str = ""
@@ -30,7 +34,7 @@ class ZipItem(BaseModel):
 class ZipBody(BaseModel):
     items: List[ZipItem]
 
-VIS_RE = re.compile(r'^\s*(VIS[-_ ]?\d{1,4})\s*(?:(?:Image\s+request)\s*:|(?:\||:|—|-) )?\s*(.+?)\s*$', re.I)
+VIS_RE = re.compile(r'^\s*(VIS[-_ ]?\d{1,4})\s*(?:(?:Image\s+request)\s*:|(?:\||:|—|-) )\s*(.+?)\s*$', re.I)
 
 def parse_vis(text: str):
     rows, seen = [], set()
@@ -48,18 +52,42 @@ def parse_vis(text: str):
                 seen.add(vis)
     return rows
 
+def _is_safe_host(host: str) -> bool:
+    """Check if a hostname resolves to a safe (public) IP address."""
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        try:
+            infos = socket.getaddrinfo(host, None, socket.AF_UNSPEC, socket.SOCK_STREAM)
+        except socket.gaierror:
+            return False
+        if not infos:
+            return False
+        for info in infos:
+            ip_str = info[4][0]
+            try:
+                ip = ipaddress.ip_address(ip_str)
+            except ValueError:
+                return False
+            if not ip.is_global:
+                return False
+        return True
+    if not ip.is_global:
+        return False
+    return True
+
 @app.get('/', response_class=HTMLResponse)
 def home():
-    with open('index.html', encoding='utf-8') as f:
+    with open(os.path.join(BASE_DIR, 'index.html'), encoding='utf-8') as f:
         return f.read()
 
 @app.get('/assets/app.js')
 def app_js():
-    return FileResponse('app.js', media_type='application/javascript')
+    return FileResponse(os.path.join(BASE_DIR, 'app.js'), media_type='application/javascript')
 
 @app.get('/assets/style.css')
 def app_css():
-    return FileResponse('style.css', media_type='text/css')
+    return FileResponse(os.path.join(BASE_DIR, 'style.css'), media_type='text/css')
 
 @app.get('/version')
 def version():
@@ -117,25 +145,53 @@ def safe_download(url: str):
     p = urlparse(url)
     if p.scheme != 'https' or not p.hostname:
         raise ValueError('Only HTTPS image URLs are allowed.')
-    # Reject obvious local/private destinations.
     host = p.hostname.lower()
     if host in ('localhost', '127.0.0.1', '0.0.0.0') or host.endswith('.local'):
         raise ValueError('Local destinations are not allowed.')
-    with requests.get(url, headers={'User-Agent':'VIS-Image-Studio/0.7.0'}, timeout=(10,30), stream=True, allow_redirects=True) as r:
-        r.raise_for_status()
-        final = urlparse(r.url)
-        if final.scheme != 'https':
-            raise ValueError('Redirected to a non-HTTPS URL.')
-        ctype = (r.headers.get('Content-Type') or '').lower()
-        if not ctype.startswith('image/'):
-            raise ValueError(f'URL did not return an image (Content-Type: {ctype or "unknown"}).')
-        chunks, total = [], 0
-        for chunk in r.iter_content(65536):
-            if chunk:
-                total += len(chunk)
-                if total > 20 * 1024 * 1024:
-                    raise ValueError('Image exceeds the 20 MB limit.')
-                chunks.append(chunk)
+    if not _is_safe_host(host):
+        raise ValueError('Resolved IP address is not a public/global address.')
+
+    MAX_REDIRECTS = 3
+    current_url = url
+    redirect_count = 0
+
+    while True:
+        with requests.get(current_url, headers={'User-Agent':'VIS-Image-Studio/0.7.0'}, timeout=(10,30), stream=True, allow_redirects=False) as r:
+            if r.status_code in (301, 302, 303, 307, 308):
+                redirect_count += 1
+                if redirect_count > MAX_REDIRECTS:
+                    raise ValueError(f'Too many redirects (max {MAX_REDIRECTS}).')
+                location = r.headers.get('Location', '')
+                if not location:
+                    raise ValueError('Redirect response missing Location header.')
+                from urllib.parse import urljoin
+                current_url = urljoin(current_url, location)
+                rp = urlparse(current_url)
+                if rp.scheme != 'https' or not rp.hostname:
+                    raise ValueError('Redirected to a non-HTTPS URL.')
+                new_host = rp.hostname.lower()
+                if new_host in ('localhost', '127.0.0.1', '0.0.0.0') or new_host.endswith('.local'):
+                    raise ValueError('Redirect target is a local destination.')
+                if not _is_safe_host(new_host):
+                    raise ValueError('Redirect target resolves to a non-public IP address.')
+                continue
+
+            r.raise_for_status()
+            final = urlparse(r.url)
+            if final.scheme != 'https':
+                raise ValueError('Redirected to a non-HTTPS URL.')
+            ctype = (r.headers.get('Content-Type') or '').lower()
+            if not ctype.startswith('image/'):
+                raise ValueError(f'URL did not return an image (Content-Type: {ctype or "unknown"}).')
+            chunks, total = [], 0
+            for chunk in r.iter_content(65536):
+                if chunk:
+                    total += len(chunk)
+                    if total > 20 * 1024 * 1024:
+                        raise ValueError('Image exceeds the 20 MB limit.')
+                    chunks.append(chunk)
+        break
+
     content = b''.join(chunks)
     try:
         im = Image.open(io.BytesIO(content))
