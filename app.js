@@ -21,7 +21,7 @@ function searchFor(index) {
   const item=requests[index]; if(!item)return; activeVis=item.vis;
   $('searchArea').innerHTML=`<p><strong>${escapeHtml(item.vis)}</strong> — ${escapeHtml(item.request)}</p><div class="searchrow"><input id="queryInput" value="${escapeHtml(item.request)}" maxlength="300"><button id="searchBtn">Search images</button></div>`;
   $('searchBtn').addEventListener('click',()=>runSearch($('queryInput').value));
-  runSearch(item.request);
+  
 }
 async function runSearch(query) {
   if(!query.trim())return;
@@ -32,7 +32,7 @@ async function runSearch(query) {
 function renderResults(items) {
   if(!items.length){$('results').innerHTML='<p>No results found. Try a more specific request.</p>';return;}
   $('results').innerHTML=items.map((x,i)=>`<article class="candidate"><img loading="lazy" src="${escapeHtml(x.thumbnail)}" alt=""><div class="candidateBody"><strong>${escapeHtml(x.title)}</strong><small>Creator: ${escapeHtml(x.creator)} · Licence: ${escapeHtml(x.license)} · ${escapeHtml(x.width||'?')}×${escapeHtml(x.height||'?')}</small><p><a href="${escapeHtml(x.source_page)}" target="_blank" rel="noopener">Open source page</a></p><label><input type="checkbox" data-index="${i}"> Select for ${escapeHtml(activeVis||'VIS')}</label><label class="classification">Classification <select data-class="${i}"><option>Unverified candidate</option><option>Authentic image — identity verified by human</option><option>Contextual alternative — not the missing person</option></select></label></div></article>`).join('');
-  $('results').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>{const x=items[Number(cb.dataset.index)]; if(cb.checked){const classification=$(`dummy${cb.dataset.index}`);const sel=$('results').querySelector(`[data-class="${cb.dataset.index}"]`); selected=selected.filter(s=>!(s.vis===activeVis&&s.image_url===x.image_url));selected.push({...x,vis:activeVis,classification:sel.value});}else selected=selected.filter(s=>!(s.vis===activeVis&&s.image_url===x.image_url));updateSelected();}));
+  $('results').querySelectorAll('input[type=checkbox]').forEach(cb=>cb.addEventListener('change',()=>{const x=items[Number(cb.dataset.index)]; if(cb.checked){const sel=$('results').querySelector(`[data-class="${cb.dataset.index}"]`); selected=selected.filter(s=>!(s.vis===activeVis&&s.image_url===x.image_url));selected.push({...x,vis:activeVis,classification:sel.value});}else selected=selected.filter(s=>!(s.vis===activeVis&&s.image_url===x.image_url));updateSelected();}));
   $('results').querySelectorAll('select[data-class]').forEach(sel=>sel.addEventListener('change',()=>{const x=items[Number(sel.dataset.class)];const found=selected.find(s=>s.vis===activeVis&&s.image_url===x.image_url);if(found)found.classification=sel.value;}));
 }
 function updateSelected(){ $('selectedCount').textContent=`${selected.length} image(s) selected.`; $('zipBtn').disabled=!selected.length; }
