@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VIS Image Studio</title><link rel="stylesheet" href="/assets/style.css"></head>
+<body><main><h1>VIS Image Studio</h1><p>Organize selected image files for your VIS cues into one ZIP.</p>
+<section><h2>1. Add VIS requests</h2><textarea id="vis" placeholder="VIS-001 | Image request&#10;VIS-002 | Another image request"></textarea><div class="actions"><button id="parse">Read requests</button><label class="file">Upload TXT<input id="txt" type="file" accept=".txt"></label></div><p id="count"></p></section>
+<section><h2>2. Add image details</h2><p>For each VIS, enter the direct HTTPS image-file URL and its original source-page URL. This starter does not yet perform automatic image-engine searches.</p><div id="items"></div></section>
+<section><h2>3. Create ZIP</h2><button id="zip">Download image ZIP</button><p id="msg"></p></section></main><script src="/assets/app.js"></script></body></html>
