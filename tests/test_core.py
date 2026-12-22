@@ -15,25 +15,25 @@ import app
 
 class ParseTests(unittest.TestCase):
     def test_parse_vis_lines_and_normalize(self):
-        result = app.parse_vis(
+ result = app.parse_vis(
             "VIS-001: Claudia Lawrence leaving work\n"
             "VIS_002 | York street at night\n"
             "VIS 003 — University campus\n"
         )
-        self.assertEqual([row["vis"] for row in result["requests"]], ["VIS-001", "VIS-002", "VIS-003"])
-        self.assertEqual(len(result["requests"]), 3)
+ self.assertEqual([row["vis"] for row in result["requests"]], ["VIS-001", "VIS-002", "VIS-003"])
+ self.assertEqual(len(result["requests"]), 3)
 
     def test_duplicate_vis_is_reported(self):
-        result = app.parse_vis("VIS-001: first image\nVIS-001: second image\n")
-        self.assertEqual(len(result["requests"]), 1)
-        self.assertEqual(result["duplicates"], ["VIS-001"])
+ result = app.parse_vis("VIS-001: first image\nVIS-001: second image\n")
+ self.assertEqual(len(result["requests"]), 1)
+ self.assertEqual(result["duplicates"], ["VIS-001"])
 
 
 class UniquenessTests(unittest.TestCase):
     def test_candidate_identity_ignores_query_parameters(self):
-        first = app._candidate_identity("https://images.example/photo.jpg?width=300")
-        second = app._candidate_identity("https://images.example/photo.jpg?width=1200")
-        self.assertEqual(first, second)
+ first = app._candidate_identity("https://images.example/photo.jpg?width=300")
+ second = app._candidate_identity("https://images.example/photo.jpg?width=1200")
+ self.assertEqual(first, second)
 
     def test_zip_requires_exactly_one_image_per_vis(self):
         expected = ["VIS-001", "VIS-002"]
