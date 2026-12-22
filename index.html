@@ -1,7 +1,98 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VIS Image Studio</title><link rel="stylesheet" href="/assets/style.css?v=0.7.0"></head>
-<body><main class="wrap"><header><h1>VIS Image Studio</h1><p class="sub">Version 0.7.0 · Search, review and collect image candidates for your VIS cues.</p></header>
-<section class="panel"><h2>1. Add VIS requests</h2><p>Paste lines such as <code>VIS-001: York street scene, England, 2009</code>.</p><textarea id="visText" rows="7" placeholder="VIS-001: Describe the image needed&#10;VIS-002: Describe the next image"></textarea><div class="actions"><button id="readBtn">Read requests</button><label class="upload">Upload TXT<input id="txtFile" type="file" accept=".txt,text/plain"></label></div><p id="parseStatus" class="status" aria-live="polite"></p><div id="requestList"></div></section>
-<section class="panel"><h2>2. Search and review images</h2><p>Search uses Openverse. Results are candidates, not proof of identity or authenticity.</p><div id="searchArea"><p class="muted">Read your VIS requests first.</p></div><div id="results" class="results"></div></section>
-<section class="panel"><h2>3. Create ZIP</h2><p id="selectedCount">No images selected.</p><button id="zipBtn" disabled>Download selected images as ZIP</button><p class="muted">Each download is checked for a valid image file. Failed downloads are recorded in manifest.json.</p></section>
-<footer>Verify every image's identity, relevance, source and usage rights yourself. An alternative image must never be presented as the missing person.</footer></main><script src="/assets/app.js?v=0.7.0" defer></script></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102b46">
+  <title>VIS Image Studio 2.0</title>
+  <link rel="stylesheet" href="/assets/style.css?v=2.0.0">
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="brand-mark" aria-hidden="true">VIS</div>
+      <div>
+        <p class="eyebrow">DOCUMENTARY IMAGE RESEARCH WORKSPACE</p>
+        <h1>VIS Image Studio</h1>
+        <p class="sub">Version 2.0.0 · Multi-source research, unique-image control and complete ZIP verification.</p>
+      </div>
+    </header>
+
+    <section class="rule-banner" aria-label="Core image rule">
+      <div class="rule-icon" aria-hidden="true">1:1</div>
+      <div>
+        <strong>ONE VIS = ONE UNIQUE IMAGE</strong>
+        <p>No image can be assigned to two VIS requests. A complete ZIP is blocked if any VIS is missing, any download fails, or duplicate images are detected.</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="input-title">
+      <div class="section-heading">
+        <span class="step">01</span>
+        <div>
+          <h2 id="input-title">Add your VIS requests</h2>
+          <p>Paste your VIS image requests or upload your TXT file.</p>
+        </div>
+      </div>
+      <textarea id="visText" rows="8" placeholder="VIS-001: Describe the first image needed&#10;VIS-002: Describe the second image needed&#10;VIS-003: Describe the third image needed"></textarea>
+      <div class="actions">
+        <button id="readBtn" class="button button-primary">Read VIS requests</button>
+        <label class="upload-button">Upload TXT<input id="txtFile" type="file" accept=".txt,text/plain"></label>
+      </div>
+      <p id="parseStatus" class="status" aria-live="polite">Ready for your TXT file.</p>
+      <div id="requestList" class="request-list"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="research-title">
+      <div class="section-heading">
+        <span class="step">02</span>
+        <div>
+          <h2 id="research-title">Search every VIS automatically</h2>
+          <p>The app searches Openverse, Wikimedia Commons and Library of Congress collections.</p>
+        </div>
+      </div>
+      <div class="provider-strip">
+        <span><i></i> Openverse</span>
+        <span><i></i> Wikimedia Commons</span>
+        <span><i></i> Library of Congress</span>
+      </div>
+      <div class="research-actions">
+        <button id="researchBtn" class="button button-primary" disabled>Find images for all VIS</button>
+        <span class="muted">Search is automatic. Each VIS receives a separately ranked candidate list.</span>
+      </div>
+      <div id="researchProgress" class="progress-panel" hidden>
+        <div class="progress-copy"><strong id="progressText">Preparing research…</strong><span id="progressCount">0 / 0</span></div>
+        <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+      </div>
+      <div id="providerSummary" class="provider-summary" hidden></div>
+      <div id="results" class="vis-results"><p class="empty-state">Read your VIS requests to begin.</p></div>
+    </section>
+
+    <section class="panel" aria-labelledby="zip-title">
+      <div class="section-heading">
+        <span class="step">03</span>
+        <div>
+          <h2 id="zip-title">Verify and create the complete ZIP</h2>
+          <p>The ZIP is created only after every VIS has one selected image and all image files pass verification.</p>
+        </div>
+      </div>
+      <div class="coverage-row">
+        <div>
+          <strong id="selectedCount">0 images selected</strong>
+          <p id="coverageStatus" class="muted">No VIS requests loaded.</p>
+        </div>
+        <div id="coverageMark" class="coverage-mark">0%</div>
+      </div>
+      <button id="zipBtn" class="button button-success" disabled>Verify all images and create complete ZIP</button>
+      <p class="zip-note">The final check detects broken downloads, invalid image files, exact duplicates and visually similar duplicates. Original image bytes are preserved.</p>
+      <div id="zipIssues" class="issue-list" aria-live="polite"></div>
+    </section>
+
+    <footer>
+      <strong>Documentary integrity:</strong> automatic search can find and rank candidates, but it cannot prove a person's identity. Never label a photograph as the missing person unless a human has independently verified it. Contextual alternatives must be clearly identified.
+      <div class="footer-meta"><span>VIS Image Studio 2.0.0</span><span id="serviceStatus">Checking service…</span></div>
+    </footer>
+  </main>
+  <script src="/assets/app.js?v=2.0.0" defer></script>
+</body>
+</html>
