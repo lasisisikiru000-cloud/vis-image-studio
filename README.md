@@ -1,4 +1,4 @@
-# VIS Image Studio 2.0.0
+# VIS Image Studio 2.0.1
 
 A FastAPI application for documentary image research, unique candidate allocation, human review, and complete ZIP packaging.
 
@@ -40,9 +40,10 @@ Image bytes are stored without resizing or recompression. Downloads are limited 
 
 ## Important integrity rules
 
-- The application does not identify a person from visual resemblance.
-- Only a human can mark a photograph as an authentic image of the missing person after independent verification.
-- Contextual alternatives must be explicitly labelled and must not imply that they depict the missing person, CCTV, an actual event, or evidence.
+- **Authentic-person-photo first:** for any VIS that calls for the missing person, search first for an authentic photograph of the actual person. Only a human may classify it as authentic after independent identity verification; metadata relevance or visual resemblance is never proof.
+- **Closest truthful alternative second:** if no authentic photograph can be verified, use the closest genuinely relevant non-person contextual image that fits the exact caption (such as the actual home, workplace, street, building, document, object or case-related setting). Clearly label it “Contextual alternative — not the missing person.”
+- Never use a lookalike, unrelated person, actor, model, stock portrait or AI-generated person as a substitute for the missing person.
+- A contextual alternative must not imply that it depicts the missing person, CCTV, an actual event or evidence.
 - A successful image-file check proves that the downloaded file is a valid supported image; it does not prove identity, relevance, copyright ownership, or permission to reuse it.
 - The 64-bit pHash duplicate check (Hamming distance threshold 8) is an automated similarity safeguard. It can flag near-identical images; a human should review any borderline case.
 - If the sources do not return a suitable unique candidate, the VIS remains unresolved. The app does not invent an image or silently reuse another VIS image.

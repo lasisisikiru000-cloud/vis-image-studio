@@ -492,7 +492,7 @@ async function createZip() {
     const objectUrl = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = objectUrl;
-    anchor.download = 'VIS_Image_Studio_2.0.0_complete.zip';
+    anchor.download = 'VIS_Image_Studio_2.0.1_complete.zip';
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
@@ -531,8 +531,8 @@ async function checkService() {
   try {
     const response = await fetch('/version');
     const data = await readJsonResponse(response);
-    $('serviceStatus').textContent = response.ok && data.version === '2.0.0'
-      ? 'Service online · v2.0.0'
+    $('serviceStatus').textContent = response.ok && data.version === '2.0.1'
+      ? 'Service online · v2.0.1'
       : `Version mismatch · ${data.version || 'unknown'}`;
   } catch (_) {
     $('serviceStatus').textContent = 'Service status unavailable';

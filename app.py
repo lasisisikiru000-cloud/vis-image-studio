@@ -31,7 +31,7 @@ from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from starlette.background import BackgroundTask
 from pydantic import BaseModel, Field
 
-APP_VERSION = "2.0.0"
+APP_VERSION = "2.0.1"
 BASE_DIR = Path(__file__).resolve().parent
 MAX_TXT_BYTES = 1_000_000
 MAX_VIS_PER_JOB = 100
@@ -46,7 +46,7 @@ MIN_RECOMMENDATION_SCORE = 15
 OPENVERSE_API = "https://api.openverse.org/v1/images/"
 COMMONS_API = "https://commons.wikimedia.org/w/api.php"
 LOC_API = "https://www.loc.gov/photos/"
-USER_AGENT = "VIS-Image-Studio/2.0.0 (documentary image research; respectful API access)"
+USER_AGENT = "VIS-Image-Studio/2.0.1 (documentary image research; respectful API access)"
 
 app = FastAPI(
     title="VIS Image Studio",
@@ -1152,7 +1152,7 @@ def download_zip(body: ZipBody):
         prepared.sort(key=lambda item: int(item["vis"].split("-")[1]))
         created = int(time.time())
         manifest_items = []
-        zip_path = os.path.join(temp_dir, "VIS_Image_Studio_2.0.0_complete.zip")
+        zip_path = os.path.join(temp_dir, "VIS_Image_Studio_2.0.1_complete.zip")
         with zipfile.ZipFile(zip_path, "w") as archive:
             for item in prepared:
                 filename = f"{item['vis']}.{item['extension']}"
@@ -1235,7 +1235,7 @@ def download_zip(body: ZipBody):
             zip_file,
             media_type="application/zip",
             headers={
-                "Content-Disposition": 'attachment; filename="VIS_Image_Studio_2.0.0_complete.zip"',
+                "Content-Disposition": 'attachment; filename="VIS_Image_Studio_2.0.1_complete.zip"',
                 "X-VIS-Complete": "true",
             },
             background=BackgroundTask(cleanup_package),
